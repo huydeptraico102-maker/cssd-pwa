@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bảng mã QR CSSD - Nhóm theo ca (DH001–DH013) & Tùy chọn in A4</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+  onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';s.onerror=function(){var s2=document.createElement('script');s2.src='https://unpkg.com/qrcodejs@1.0.0/qrcode.min.js';s2.onload=renderAll;document.head.appendChild(s2);};s.onload=renderAll;document.head.appendChild(s);"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f6f9; color: #202124; }
+  .toolbar { background: #fff; border-bottom: 1px solid #dadce0; padding: 10px 14px; position: sticky; top: 0; z-index: 10; }
+  .toolbar-inner { max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .toolbar h1 { margin: 0 8px 0 0; font-size: 16px; color: #174ea6; }
+  input, select { padding: 8px 10px; border: 1px solid #dadce0; border-radius: 8px; font-size: 13px; }
+  .btn { border: none; border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer; background: #1a73e8; color: #fff; }
+  .btn-outline { background: #fff; color: #202124; border: 1px solid #dadce0; }
+  .btn-ok { background: #188038; color: #fff; }
+  .container { max-width: 1100px; margin: 14px auto; padding: 0 14px 40px; }
+  .custom-box { background: #fff; border: 1px solid #dadce0; border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+  .custom-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .group-title { font-size: 15px; font-weight: 700; margin: 14px 0 10px; padding-bottom: 4px; border-bottom: 2px solid #1a73e8; color: #174ea6; }
+  .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+  .qr-card { background: #fff; border: 1px solid #dadce0; border-radius: 8px; padding: 10px 8px; text-align: center; break-inside: avoid; page-break-inside: avoid; position: relative; }
+  .qr-card.selected { border-color: #1a73e8; box-shadow: 0 0 0 1px rgba(26,115,232,.25); }
+  .pick-chk { position: absolute; top: 6px; left: 6px; width: 16px; height: 16px; cursor: pointer; }
+  .qr-box { display: flex; justify-content: center; align-items: center; min-height: 120px; }
+  .qr-code-text { font-weight: 800; font-size: 14px; margin-top: 6px; color: #174ea6; word-break: break-all; }
+  .qr-label { font-size: 12px; color: #3c4043; margin-top: 3px; line-height: 1.3; }
+  .hint { font-size: 12px; color: #5f6368; margin-top: 6px; }
+  @page { size: A4 portrait; margin: 10mm; }
+  @media print {
+    body { background: #fff; }
+    .no-print { display: none !important; }
+    .container { margin: 0; padding: 0; max-width: 100%; }
+    .group-title { margin: 6px 0 8px; font-size: 14px; }
+    .qr-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .qr-card { border: 1px dashed #999; padding: 8px 6px; box-shadow: none !important; }
+    .qr-box { min-height: 108px; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar no-print">
+  <div class="toolbar-inner">
+    <h1>Bảng mã QR CSSD</h1>
+    <select id="groupFilter" onchange="renderGroups()">
+      <option value="SHIFT_TOP" selected>Nhóm theo ca hay dùng nhất (DH001–DH013 + Lò 1–3 = 16 mã)</option>
+      <option value="PICKED">Chỉ các mã đã tick chọn</option>
+      <option value="ALL">Tất cả danh mục (158 mã)</option>
+      <option value="ds_lo_hap">Lò hấp (3 mã)</option>
+      <option value="ds_do_hap">Đồ hấp / Dụng cụ (105 mã)</option>
+      <option value="ds_dung_cu_plasma">Dụng cụ Plasma (44 mã)</option>
+      <option value="ds_do_vai">Đồ vải (6 mã)</option>
+    </select>
+    <input id="searchBox" type="text" placeholder="Tìm thêm mã/tên (vd: DH021, tiểu phẫu)..." oninput="renderGroups()" style="min-width:210px;flex:1;">
+    <button class="btn btn-outline" onclick="resetShiftPicked()">Mặc định theo ca (<span id="pickCount">16</span>)</button>
+    <button class="btn btn-outline" onclick="clearPicked()">Bỏ tick hết</button>
+    <button class="btn btn-ok" onclick="window.print()">In 1 trang A4</button>
+  </div>
+</div>
+
+<div class="container">
+  <div class="custom-box no-print">
+    <div style="font-weight:700;font-size:14px;margin-bottom:8px;">Tạo nhanh QR Mã mẻ / Mã giao / QR Combo nhiều món</div>
+    <div class="custom-row">
+      <select id="customPrefix">
+        <option value="ME:">Mã mẻ hấp (ME:...)</option>
+        <option value="GN:">Mã giao nhận (GN:...)</option>
+        <option value="PL:">Mã hấp Plasma (PL:...)</option>
+        <option value="COMBO:">QR Combo nhiều món (vd: DH001x2,DH002x2)</option>
+        <option value="">Mã nguyên bản (không tiền tố)</option>
+      </select>
+      <input id="customCode" type="text" value="12M1812" placeholder="Nhập mã hoặc chuỗi combo..." style="min-width:220px;">
+      <button class="btn btn-outline" onclick="addCustomQr()">+ Tạo QR test</button>
+      <button class="btn btn-outline" onclick="createComboFromPicked()">Tạo QR Combo từ các mã DH đã tick</button>
+    </div>
+    <div class="hint">Mẹo: Chế độ mặc định đã gom đúng <b>3 Lò + DH001 đến DH013 (16 ô)</b> vừa khít <b>1 tờ A4</b> (lưới 4×4). Bạn cũng có thể tìm và tick thêm bộ khác (vd DH021) rồi chọn "Chỉ các mã đã tick chọn" để in theo ý muốn.</div>
+    <div id="customGrid" class="qr-grid" style="margin-top:10px;"></div>
+  </div>
+
+  <div id="groupsRoot"></div>
+</div>
+
+<script>
+var GROUPS = [{"key": "ds_lo_hap", "title": "Lò hấp (3 mã)", "items": [{"c": "lo_1", "l": "Lò 1"}, {"c": "lo_2", "l": "Lò 2"}, {"c": "lo_3", "l": "Lò 3"}]}, {"key": "ds_do_hap", "title": "Đồ hấp / Dụng cụ (105 mã)", "items": [{"c": "DH001", "l": "DH001 - Gói săng"}, {"c": "DH002", "l": "DH002 - Gói áo choàng"}, {"c": "DH003", "l": "DH003 - Hộp săng bổ sung"}, {"c": "DH004", "l": "DH004 - Hộp áo bổ sung"}, {"c": "DH005", "l": "DH005 - Gói áo quần"}, {"c": "DH006", "l": "DH006 - Khay gây mê"}, {"c": "DH007", "l": "DH007 - Khay tê tủy"}, {"c": "DH008", "l": "DH008 - Dây điện đốt"}, {"c": "DH009", "l": "DH009 - Dây hút"}, {"c": "DH010", "l": "DH010 - Thun vô trùng"}, {"c": "DH011", "l": "DH011 - Bộ tô chén"}, {"c": "DH012", "l": "DH012 - Bộ chụp đèn"}, {"c": "DH013", "l": "DH013 - Gói kìm"}, {"c": "DH014", "l": "DH014 - Gói khoan"}, {"c": "DH015", "l": "DH015 - Bộ bổ sung A"}, {"c": "DH016", "l": "DH016 - Bộ bổ sung B"}, {"c": "DH017", "l": "DH017 - Bộ chi trên 1"}, {"c": "DH018", "l": "DH018 - Bộ chi trên 2"}, {"c": "DH019", "l": "DH019 - Bộ chi dưới 1"}, {"c": "DH020", "l": "DH020 - Bộ chi dưới 2"}, {"c": "DH021", "l": "DH021 - Bộ tiểu phẫu"}, {"c": "DH022", "l": "DH022 - Bộ bụng 1"}, {"c": "DH023", "l": "DH023 - Bộ bụng 2"}, {"c": "DH024", "l": "DH024 - Bộ bụng 3"}, {"c": "DH025", "l": "DH025 - Bộ bụng 4"}, {"c": "DH026", "l": "DH026 - Bộ bụng 5"}, {"c": "DH027", "l": "DH027 - Bộ Amydal"}, {"c": "DH028", "l": "DH028 - Bộ vách ngăn"}, {"c": "DH029", "l": "DH029 - Bộ xương chũm"}, {"c": "DH030", "l": "DH030 - Bộ mắt tổng hợp"}, {"c": "DH031", "l": "DH031 - Dụng cụ bổ sung mắt"}, {"c": "DH032", "l": "DH032 - Bộ mắt đại phẫu"}, {"c": "DH033", "l": "DH033 - Bộ mắt phaco"}, {"c": "DH034", "l": "DH034 - Bộ Răng - Hàm - Mặt"}, {"c": "DH035", "l": "DH035 - Bộ phẫu thuật hàm mặt"}, {"c": "DH036", "l": "DH036 - Bộ trĩ"}, {"c": "DH037", "l": "DH037 - Bộ ruột thừa"}, {"c": "DH038", "l": "DH038 - Bộ thoát vị"}, {"c": "DH039", "l": "DH039 - Bộ nội soi"}, {"c": "DH040", "l": "DH040 - Bộ ngực"}, {"c": "DH041", "l": "DH041 - Bộ mạch máu"}, {"c": "DH042", "l": "DH042 - Bộ nội soi tử cung"}, {"c": "DH043", "l": "DH043 - Bộ mở khí quản"}, {"c": "DH044", "l": "DH044 - Bộ chọc dò ổ bụng"}, {"c": "DH045", "l": "DH045 - Bộ troca"}, {"c": "DH046", "l": "DH046 - Bộ bổ sung chấn thương"}, {"c": "DH047", "l": "DH047 - Bộ cắt đoạn"}, {"c": "DH048", "l": "DH048 - Bộ cột sống"}, {"c": "DH049", "l": "DH049 - Bộ sọ não"}, {"c": "DH050", "l": "DH050 - Bộ dây chằng khớp gối"}, {"c": "DH051", "l": "DH051 - Bộ vi phẫu"}, {"c": "DH052", "l": "DH052 - Bộ sụn chêm"}, {"c": "DH053", "l": "DH053 - Bộ vén não"}, {"c": "DH054", "l": "DH054 - Bộ cột sống IQlife"}, {"c": "DH055", "l": "DH055 - Hộp khoan"}, {"c": "DH056", "l": "DH056 - Hộp khoan mới"}, {"c": "DH057", "l": "DH057 - Hộp đầu khoan"}, {"c": "DH058", "l": "DH058 - Dung cụ khoa A14"}, {"c": "DH059", "l": "DH059 - Dụng cụ khoa B3"}, {"c": "DH060", "l": "DH060 - Hộp mét"}, {"c": "DH061", "l": "DH061 - Hãng BMS - khớp háng"}, {"c": "DH062", "l": "DH062 - Bộ decal"}, {"c": "DH063", "l": "DH063 - Hộp gạc bụng hấp"}, {"c": "DH064", "l": "DH064 - Bộ nội soi BTD"}, {"c": "DH065", "l": "DH065 - Bộ dây chằng BTD"}, {"c": "DH066", "l": "DH066 - Dụng cụ khoa B11"}, {"c": "DH067", "l": "DH067 - Hộp khoan B8"}, {"c": "DH068", "l": "DH068 - Hộp vít"}, {"c": "DH069", "l": "DH069 - Bộ gama"}, {"c": "DH070", "l": "DH070 - Bộ đinh nội tủy"}, {"c": "DH071", "l": "DH071 - Dụng cụ khoa A3"}, {"c": "DH072", "l": "DH072 - Bộ cột sống Việt Tường"}, {"c": "DH073", "l": "DH073 - Kìm"}, {"c": "DH074", "l": "DH074 - Hộp pin"}, {"c": "DH075", "l": "DH075 - Dụng cụ khoa B1"}, {"c": "DH076", "l": "DH076 - Hộp nẹp"}, {"c": "DH077", "l": "DH077 - Bộ mắt"}, {"c": "DH078", "l": "DH078 - Hộp bông"}, {"c": "DH079", "l": "DH079 - Bộ lấy ĐNT"}, {"c": "DH080", "l": "DH080 - Dụng cụ khoa A11"}, {"c": "DH081", "l": "DH081 - Bộ nội soi My Tâm"}, {"c": "DH082", "l": "DH082 - Pin khoan"}, {"c": "DH083", "l": "DH083 - Hộp săng lỗ"}, {"c": "DH084", "l": "DH084 - Bộ khớp háng Việt Tường"}, {"c": "DH085", "l": "DH085 - Dao phá da"}, {"c": "DH086", "l": "DH086 - Gói tuyến tiền liệt"}, {"c": "DH087", "l": "DH087 - Hộp khoan B"}, {"c": "DH088", "l": "DH088 - Hộp mét bụng nội soi"}, {"c": "DH089", "l": "DH089 - Dụng cụ khoa B9"}, {"c": "DH090", "l": "DH090 - Bộ cột sống IDMED"}, {"c": "DH091", "l": "DH091 - Gói ĐNT"}, {"c": "DH092", "l": "DH092 - Bộ khớp háng TVT"}, {"c": "DH093", "l": "DH093 - Tua vít cầm tay"}, {"c": "DH094", "l": "DH094 - Máy cưa lắc"}, {"c": "DH095", "l": "DH095 - Máy ghim da"}, {"c": "DH096", "l": "DH096 - Xốp đen"}, {"c": "DH097", "l": "DH097 - Khoan sọ não"}, {"c": "DH098", "l": "DH098 - Mũi mài khoan sọ não"}, {"c": "DH099", "l": "DH099 - Mũi khoan mới"}, {"c": "DH100", "l": "DH100 - Đĩa cột sống Việt Tường"}, {"c": "DH101", "l": "DH101 - Hộp kim"}, {"c": "DH102", "l": "DH102 - Bộ nội soi khớp gối"}, {"c": "DH103", "l": "DH103 - Khoan cứng khoan mềm"}, {"c": "DH104", "l": "DH104 - Bộ nong niệu đạo"}, {"c": "DH105", "l": "DH105 - Bộ nong thận tán sỏi qua da"}]}, {"key": "ds_dung_cu_plasma", "title": "Dụng cụ hấp Plasma (44 mã)", "items": [{"c": "DC001", "l": "DC001 - Dây điện đốt"}, {"c": "DC002", "l": "DC002 - Dây hút"}, {"c": "DC003", "l": "DC003 - Máy ghim da"}, {"c": "DC004", "l": "DC004 - Dây nội soi tai - mũi - họng"}, {"c": "DC005", "l": "DC005 - Dây nội soi khớp gối, vai"}, {"c": "DC006", "l": "DC006 - Dây nội soi tán sỏi"}, {"c": "DC007", "l": "DC007 - Kẹp cầm máu lưỡng cực (Bipolar)"}, {"c": "DC008", "l": "DC008 - Dụng cụ nội soi ổ bụng"}, {"c": "DC009", "l": "DC009 - Dây đốt + dây Co2"}, {"c": "DC010", "l": "DC010 - Dây hút nhớt"}, {"c": "DC011", "l": "DC011 - Dao phá da"}, {"c": "DC012", "l": "DC012 - Dụng cụ B9"}, {"c": "DC013", "l": "DC013 - Dụng cụ A3"}, {"c": "DC014", "l": "DC014 - Dụng cụ nội soi dây chằng khớp gối"}, {"c": "DC015", "l": "DC015 - Kìm"}, {"c": "DC016", "l": "DC016 - Hộp cầu đốt động mạch"}, {"c": "DC017", "l": "DC017 - Đinh vít"}, {"c": "DC018", "l": "DC018 - Ống thông luồng kim"}, {"c": "DC019", "l": "DC019 - Xốp đen"}, {"c": "DC020", "l": "DC020 - Dây đặt stent khí quản"}, {"c": "DC021", "l": "DC021 - Dây Co2"}, {"c": "DC022", "l": "DC022 - Bộ mở miệng"}, {"c": "DC023", "l": "DC023 - Dây nước ra của tán sỏi"}, {"c": "DC024", "l": "DC024 - Dây dẫn nước rửa ổ bụng"}, {"c": "DC025", "l": "DC025 - Pin khoan"}, {"c": "DC026", "l": "DC026 - Tua vít cầm tay"}, {"c": "DC027", "l": "DC027 - Ống nội khí quản"}, {"c": "DC028", "l": "DC028 - Đinh nội tủy"}, {"c": "DC029", "l": "DC029 - Dây kết nối bipolar"}, {"c": "DC030", "l": "DC030 - Dụng cụ nội soi tai-mũi-họng"}, {"c": "DC031", "l": "DC031 - Dụng cụ gây tê ngoài màn cứng"}, {"c": "DC032", "l": "DC032 - Dụng cụ cưa lắc"}, {"c": "DC033", "l": "DC033 - Dây sáng nội soi"}, {"c": "DC034", "l": "DC034 - Kìm bóc tách"}, {"c": "DC035", "l": "DC035 - Kéo metz"}, {"c": "DC036", "l": "DC036 - Bộ dây và casetter máy phaco"}, {"c": "DC037", "l": "DC037 - Dây thông tiểu"}, {"c": "DC038", "l": "DC038 - Túi đựng nước tiểu"}, {"c": "DC039", "l": "DC039 - Bộ ống hút"}, {"c": "DC040", "l": "DC040 - Bộ nong niệu đạo"}, {"c": "DC041", "l": "DC041 - Bộ nong thận tán sỏi qua da"}, {"c": "DC042", "l": "DC042 - Chỏm xương đùi nhân tạo"}, {"c": "DC043", "l": "DC043 - Dụng cụ B3"}, {"c": "DC044", "l": "DC044 - Dụng cụ Hãng BTD"}]}, {"key": "ds_do_vai", "title": "Đồ vải (6 mã)", "items": [{"c": "DV01", "l": "DV01 - Áo choàng mổ"}, {"c": "DV02", "l": "DV02 - Săng vải 1m6x1m8"}, {"c": "DV03", "l": "DV03 - Săng vải 1m8x2m"}, {"c": "DV04", "l": "DV04 - Săng lỗ"}, {"c": "DV05", "l": "DV05 - Khăn lau tay"}, {"c": "DV06", "l": "DV06 - Áo quần nhân viên"}]}];
+var SHIFT_CODES = {
+  "lo_1": true, "lo_2": true, "lo_3": true,
+  "DH001": true, "DH002": true, "DH003": true, "DH004": true,
+  "DH005": true, "DH006": true, "DH007": true, "DH008": true,
+  "DH009": true, "DH010": true, "DH011": true, "DH012": true, "DH013": true
+};
+var PICKED = Object.assign({}, SHIFT_CODES);
+var CUSTOM_LIST = [];
+
+function updatePickCount() {
+  document.getElementById("pickCount").textContent = Object.keys(PICKED).filter(function(k){ return PICKED[k]; }).length;
+}
+
+function resetShiftPicked() {
+  PICKED = Object.assign({}, SHIFT_CODES);
+  document.getElementById("groupFilter").value = "SHIFT_TOP";
+  document.getElementById("searchBox").value = "";
+  updatePickCount();
+  renderGroups();
+}
+
+function clearPicked() {
+  PICKED = {};
+  updatePickCount();
+  renderGroups();
+}
+
+function togglePick(code) {
+  if (PICKED[code]) delete PICKED[code];
+  else PICKED[code] = true;
+  updatePickCount();
+}
+
+function makeQr(el, text) {
+  el.innerHTML = "";
+  if (typeof QRCode === "undefined") {
+    el.textContent = "[Đang tải QR...]";
+    return;
+  }
+  new QRCode(el, {
+    text: text,
+    width: 112,
+    height: 112,
+    correctLevel: QRCode.CorrectLevel.M
+  });
+}
+
+function renderCustom() {
+  var root = document.getElementById("customGrid");
+  root.innerHTML = "";
+  CUSTOM_LIST.forEach(function(it) {
+    var card = document.createElement("div");
+    card.className = "qr-card";
+    var box = document.createElement("div");
+    box.className = "qr-box";
+    var codeEl = document.createElement("div");
+    codeEl.className = "qr-code-text";
+    codeEl.textContent = it.c;
+    var lblEl = document.createElement("div");
+    lblEl.className = "qr-label";
+    lblEl.textContent = it.l;
+    card.appendChild(box);
+    card.appendChild(codeEl);
+    card.appendChild(lblEl);
+    root.appendChild(card);
+    makeQr(box, it.c);
+  });
+}
+
+function addCustomQr() {
+  var pref = document.getElementById("customPrefix").value;
+  var code = (document.getElementById("customCode").value || "").trim();
+  if (!code) return;
+  var full = (pref && code.toUpperCase().indexOf(pref) === 0) ? code : (pref + code);
+  CUSTOM_LIST.unshift({ c: full, l: "QR tạo thử: " + full });
+  renderCustom();
+}
+
+function createComboFromPicked() {
+  var codes = Object.keys(PICKED).filter(function(k) {
+    return PICKED[k] && /^(DH|DC|DV)/i.test(k);
+  });
+  if (!codes.length) {
+    alert("Hãy tick ít nhất 1 mã dụng cụ (DH/DC/DV) trước.");
+    return;
+  }
+  var comboStr = "COMBO:" + codes.map(function(c) { return c + "x1"; }).join(",");
+  CUSTOM_LIST.unshift({ c: comboStr, l: "Combo " + codes.length + " món: " + codes.join(", ") });
+  renderCustom();
+}
+
+function buildCard(it) {
+  var card = document.createElement("div");
+  card.className = "qr-card" + (PICKED[it.c] ? " selected" : "");
+  var chk = document.createElement("input");
+  chk.type = "checkbox";
+  chk.className = "pick-chk no-print";
+  chk.checked = !!PICKED[it.c];
+  chk.onchange = function() {
+    togglePick(it.c);
+    card.classList.toggle("selected", !!PICKED[it.c]);
+  };
+  var box = document.createElement("div");
+  box.className = "qr-box";
+  var codeEl = document.createElement("div");
+  codeEl.className = "qr-code-text";
+  codeEl.textContent = it.c;
+  var lblEl = document.createElement("div");
+  lblEl.className = "qr-label";
+  lblEl.textContent = it.l;
+  card.appendChild(chk);
+  card.appendChild(box);
+  card.appendChild(codeEl);
+  card.appendChild(lblEl);
+  return { card: card, box: box, text: it.c };
+}
+
+function renderGroups() {
+  var filter = document.getElementById("groupFilter").value;
+  var q = (document.getElementById("searchBox").value || "").trim().toLowerCase();
+  var root = document.getElementById("groupsRoot");
+  root.innerHTML = "";
+  updatePickCount();
+
+  if (filter === "SHIFT_TOP" && !q) {
+    var shiftItems = [];
+    GROUPS.forEach(function(g) {
+      g.items.forEach(function(it) {
+        if (SHIFT_CODES[it.c]) shiftItems.push(it);
+      });
+    });
+    var title = document.createElement("div");
+    title.className = "group-title";
+    title.textContent = "Bảng QR theo ca hay dùng nhất: Lò 1–3 & DH001–DH013 (" + shiftItems.length + " mã)";
+    root.appendChild(title);
+    var grid = document.createElement("div");
+    grid.className = "qr-grid";
+    root.appendChild(grid);
+    shiftItems.forEach(function(it) {
+      var built = buildCard(it);
+      grid.appendChild(built.card);
+      makeQr(built.box, built.text);
+    });
+    return;
+  }
+
+  GROUPS.forEach(function(g) {
+    if (filter !== "ALL" && filter !== "PICKED" && filter !== "SHIFT_TOP" && filter !== g.key) return;
+    var items = g.items;
+    if (filter === "PICKED") {
+      items = items.filter(function(it) { return !!PICKED[it.c]; });
+    }
+    if (q) {
+      items = items.filter(function(it) {
+        return it.c.toLowerCase().indexOf(q) !== -1 || it.l.toLowerCase().indexOf(q) !== -1;
+      });
+    }
+    if (!items.length) return;
+
+    var title = document.createElement("div");
+    title.className = "group-title";
+    title.textContent = g.title + " — đang hiện " + items.length + " mã";
+    root.appendChild(title);
+
+    var grid = document.createElement("div");
+    grid.className = "qr-grid";
+    root.appendChild(grid);
+
+    items.forEach(function(it) {
+      var built = buildCard(it);
+      grid.appendChild(built.card);
+      makeQr(built.box, built.text);
+    });
+  });
+}
+
+function renderAll() {
+  renderCustom();
+  renderGroups();
+}
+
+window.addEventListener("load", renderAll);
+</script>
+</body>
+</html>

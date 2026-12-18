@@ -1,0 +1,26 @@
+{
+  "name": "CSSD - Nhật ký QR & Quản lý dụng cụ",
+  "short_name": "CSSD",
+  "description": "Ứng dụng PWA CSSD: Quét QR 4 nhật ký và kiểm kê bộ dụng cụ.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#1d4ed8",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
