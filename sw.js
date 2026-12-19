@@ -1,10 +1,10 @@
-const CACHE_NAME = 'cssd-pwa-7b6b75c9374a';
+const CACHE_NAME = 'cssd-pwa-577a804265f8';
 const PRECACHE_URLS = [
   "./",
-  "./assets/index-DRdunTDg.css",
-  "./assets/index-rENHaebv.js",
-  "./assets/web-Blmr_AzX.js",
-  "./assets/web-i6WOapgP.js",
+  "./assets/index-CKSRH7wG.js",
+  "./assets/index-DcYaO4Ht.css",
+  "./assets/web-BA2Zaxx7.js",
+  "./assets/web-C3qj_nIQ.js",
   "./icons/apple-touch-icon.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -46,7 +46,21 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     const lastSegment = url.pathname.split('/').pop() || '';
-    if (!lastSegment.includes('.') || lastSegment.endsWith('.html')) {
+    if (lastSegment && lastSegment.endsWith('.html') && lastSegment !== 'index.html') {
+      event.respondWith(
+        fetch(request)
+          .then((response) => {
+            if (response && response.status === 200 && response.type === 'basic') {
+              const copy = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put('./' + lastSegment, copy));
+            }
+            return response;
+          })
+          .catch(() => caches.match('./' + lastSegment).then((c) => c || caches.match(request)))
+      );
+      return;
+    }
+    if (!lastSegment.includes('.') || lastSegment === 'index.html') {
       event.respondWith(
         caches.match('./index.html').then((cached) => {
           if (cached) return cached;
