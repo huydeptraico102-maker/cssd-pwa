@@ -45,7 +45,7 @@
 <body>
 <div class="toolbar no-print">
   <div class="toolbar-inner">
-    <a href="./" class="btn btn-outline" onclick="if(window.history.length>1 && document.referrer && document.referrer.indexOf(location.origin)===0){history.back();return false;}">← Quay lại App</a>
+    <a href="./" class="btn btn-outline" onclick="if(window.history.length>1 && (!document.referrer || document.referrer.indexOf(location.origin)===0)){history.back();return false;}">← Quay lại App</a>
     <h1>Bảng mã QR CSSD</h1>
     <select id="groupFilter" onchange="renderGroups()">
       <option value="SHIFT_TOP" selected>Nhóm theo ca hay dùng nhất</option>
