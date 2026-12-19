@@ -3,24 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bảng mã QR CSSD - Nhóm theo ca (DH001–DH013) & Tùy chọn in A4</title>
+<title>Bảng mã QR CSSD - Nhóm theo ca & Tùy chọn in A4</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
   onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';s.onerror=function(){var s2=document.createElement('script');s2.src='https://unpkg.com/qrcodejs@1.0.0/qrcode.min.js';s2.onload=renderAll;document.head.appendChild(s2);};s.onload=renderAll;document.head.appendChild(s);"></script>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #FFFDF8; color: #391713; }
-  .toolbar { background: linear-gradient(180deg, #F8D06B 0%, #F5C451 100%); border-bottom: 1px solid #EBD3A7; padding: 12px 14px; position: sticky; top: 0; z-index: 10; }
-  .toolbar-inner { max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  html, body { margin: 0; max-width: 100%; overflow-x: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #FFFDF8; color: #391713; }
+  .toolbar { width: 100%; background: linear-gradient(180deg, #F8D06B 0%, #F5C451 100%); border-bottom: 1px solid #EBD3A7; padding: 12px 14px; position: sticky; top: 0; z-index: 10; }
+  .toolbar-inner { max-width: 1100px; width: 100%; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .toolbar h1 { margin: 0 8px 0 0; font-size: 16px; font-weight: 800; color: #391713; }
-  input, select { padding: 8px 10px; border: 1px solid #EBD3A7; border-radius: 10px; font-size: 13px; background: #FFFDF8; color: #391713; }
+  input, select { max-width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid #EBD3A7; border-radius: 10px; font-size: 13px; background: #FFFDF8; color: #391713; }
+  #groupFilter { width: 100%; max-width: 100%; text-overflow: ellipsis; }
+  @media (min-width: 641px) { #groupFilter { width: auto; max-width: 260px; } }
   .btn { border: none; border-radius: 9999px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; background: #E95322; color: #fff; text-decoration: none; display: inline-flex; align-items: center; }
   .btn-outline { background: #fff; color: #391713; border: 1px solid #EBD3A7; }
   .btn-ok { background: #E95322; color: #fff; }
-  .container { max-width: 1100px; margin: 14px auto; padding: 0 14px 40px; }
+  .container { max-width: 1100px; width: 100%; margin: 14px auto; padding: 0 14px 40px; }
   .custom-box { background: #fff; border: 1px solid #F2E5D5; border-radius: 16px; padding: 14px; margin-bottom: 14px; }
   .custom-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .group-title { font-size: 15px; font-weight: 800; margin: 14px 0 10px; padding-bottom: 4px; border-bottom: 2px solid #E95322; color: #391713; }
-  .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+  .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; }
   .qr-card { background: #fff; border: 1px solid #F2E5D5; border-radius: 14px; padding: 10px 8px; text-align: center; break-inside: avoid; page-break-inside: avoid; position: relative; }
   .qr-card.selected { border-color: #E95322; box-shadow: 0 0 0 1px rgba(233,83,34,.25); }
   .pick-chk { position: absolute; top: 6px; left: 6px; width: 16px; height: 16px; cursor: pointer; accent-color: #E95322; }
@@ -46,7 +48,7 @@
     <a href="./" class="btn btn-outline">← Quay lại App</a>
     <h1>Bảng mã QR CSSD</h1>
     <select id="groupFilter" onchange="renderGroups()">
-      <option value="SHIFT_TOP" selected>Nhóm theo ca hay dùng nhất (DH001–DH013 + Lò 1–3 = 16 mã)</option>
+      <option value="SHIFT_TOP" selected>Nhóm theo ca hay dùng nhất</option>
       <option value="PICKED">Chỉ các mã đã tick chọn</option>
       <option value="ALL">Tất cả danh mục (158 mã)</option>
       <option value="ds_lo_hap">Lò hấp (3 mã)</option>
@@ -54,7 +56,7 @@
       <option value="ds_dung_cu_plasma">Dụng cụ Plasma (44 mã)</option>
       <option value="ds_do_vai">Đồ vải (6 mã)</option>
     </select>
-    <input id="searchBox" type="text" placeholder="Tìm thêm mã/tên (vd: DH021, tiểu phẫu)..." oninput="renderGroups()" style="min-width:210px;flex:1;">
+    <input id="searchBox" type="text" placeholder="Tìm thêm mã/tên (vd: DH021, tiểu phẫu)..." oninput="renderGroups()" style="min-width:0;flex:1 1 200px;width:100%;">
     <button class="btn btn-outline" onclick="resetShiftPicked()">Mặc định theo ca (<span id="pickCount">16</span>)</button>
     <button class="btn btn-outline" onclick="clearPicked()">Bỏ tick hết</button>
     <button class="btn btn-ok" onclick="window.print()">In 1 trang A4</button>
@@ -65,14 +67,14 @@
   <div class="custom-box no-print">
     <div style="font-weight:700;font-size:14px;margin-bottom:8px;">Tạo nhanh QR Mã mẻ / Mã giao / QR Combo nhiều món</div>
     <div class="custom-row">
-      <select id="customPrefix">
+      <select id="customPrefix" style="max-width:100%;min-width:0;">
         <option value="ME:">Mã mẻ hấp (ME:...)</option>
         <option value="GN:">Mã giao nhận (GN:...)</option>
         <option value="PL:">Mã hấp Plasma (PL:...)</option>
         <option value="COMBO:">QR Combo nhiều món (vd: DH001x2,DH002x2)</option>
         <option value="">Mã nguyên bản (không tiền tố)</option>
       </select>
-      <input id="customCode" type="text" value="12M1812" placeholder="Nhập mã hoặc chuỗi combo..." style="min-width:220px;">
+      <input id="customCode" type="text" value="12M1812" placeholder="Nhập mã hoặc chuỗi combo..." style="min-width:0;flex:1 1 180px;width:100%;">
       <button class="btn btn-outline" onclick="addCustomQr()">+ Tạo QR test</button>
       <button class="btn btn-outline" onclick="createComboFromPicked()">Tạo QR Combo từ các mã DH đã tick</button>
     </div>
