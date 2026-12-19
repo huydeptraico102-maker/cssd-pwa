@@ -263,7 +263,34 @@ function renderGroups() {
   });
 }
 
+function syncGroupsFromCache() {
+  try {
+    var raw = localStorage.getItem("cssd_sheet_catalog_cache_v1");
+    if (!raw) return;
+    var cached = JSON.parse(raw);
+    if (!cached || typeof cached !== "object") return;
+    var mapItems = function(arr) {
+      return arr
+        .filter(function(it) { return it && it.code && it.name; })
+        .map(function(it) { return { c: it.code, l: it.code + " - " + it.name }; });
+    };
+    GROUPS.forEach(function(g) {
+      if (g.key === "ds_do_hap" && Array.isArray(cached.do_hap) && cached.do_hap.length) {
+        g.items = mapItems(cached.do_hap);
+        g.title = "Đồ hấp / Dụng cụ (" + g.items.length + " mã)";
+      } else if (g.key === "ds_dung_cu_plasma" && Array.isArray(cached.dung_cu_plasma) && cached.dung_cu_plasma.length) {
+        g.items = mapItems(cached.dung_cu_plasma);
+        g.title = "Dụng cụ hấp Plasma (" + g.items.length + " mã)";
+      } else if (g.key === "ds_do_vai" && Array.isArray(cached.do_vai) && cached.do_vai.length) {
+        g.items = mapItems(cached.do_vai);
+        g.title = "Đồ vải (" + g.items.length + " mã)";
+      }
+    });
+  } catch (e) {}
+}
+
 function renderAll() {
+  syncGroupsFromCache();
   renderCustom();
   renderGroups();
 }
