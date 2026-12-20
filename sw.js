@@ -1,10 +1,10 @@
-const CACHE_NAME = 'cssd-pwa-73bd47c8091a';
+const CACHE_NAME = 'cssd-pwa-73c1a77e0f38';
 const PRECACHE_URLS = [
   "./",
-  "./assets/index-C2FbPAQE.js",
-  "./assets/index-DjOQ1VsB.css",
-  "./assets/web-B_SgxEwe.js",
-  "./assets/web-DXiEoK8y.js",
+  "./assets/index-64H6C2ik.css",
+  "./assets/index-Dl8Up2Im.js",
+  "./assets/web-Bsf7VWOT.js",
+  "./assets/web-DvHA4duM.js",
   "./icons/apple-touch-icon.png",
   "./icons/cssd-badge.png",
   "./icons/icon-192.png",
